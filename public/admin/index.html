@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
+<meta name="robots" content="noindex,nofollow"/><title>Adila Admin</title>
+<style>
+:root{--ink:#171714;--ink2:#1f1f1b;--gold:#c9a24b;--gold2:#e6cf94;--text:#f3efe6;--muted:#a9a699;--line:rgba(243,239,230,.14)}
+*{box-sizing:border-box}body{margin:0;background:var(--ink);color:var(--text);font:15px/1.5 Inter,system-ui,sans-serif}
+header{display:flex;gap:16px;align-items:center;justify-content:space-between;padding:16px 24px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+h1{margin:0;font:500 1.5rem Georgia,serif;color:var(--gold2);letter-spacing:.12em;text-transform:uppercase}
+main{max-width:980px;margin:0 auto;padding:24px}
+button,select,input,textarea{font:inherit;color:var(--text);background:var(--ink2);border:1px solid var(--line);border-radius:3px;padding:9px 12px}
+button{cursor:pointer}button.gold{background:var(--gold);color:#171714;border-color:var(--gold);font-weight:600}
+button.danger:hover{border-color:#e69a8a;color:#e69a8a}
+.tabs{display:flex;gap:8px;margin-bottom:20px;flex-wrap:wrap}.tabs button.on{border-color:var(--gold);color:var(--gold2)}
+.card{background:var(--ink2);border:1px solid var(--line);border-radius:4px;padding:16px;margin-bottom:14px;display:grid;gap:10px}
+.top{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}.muted{color:var(--muted);font-size:.85rem}
+.tag{font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;border:1px solid var(--gold);color:var(--gold2);padding:2px 8px;border-radius:99px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.row textarea{flex:1;min-width:200px}
+a{color:var(--gold2)}#login{max-width:340px;margin:18vh auto;display:grid;gap:12px;padding:0 24px}
+label{display:grid;gap:6px;color:var(--muted);font-size:.85rem}.hide{display:none!important}.err{color:#e69a8a}
+</style></head><body>
+<div id="login" class="hide"><h1>Adila Admin</h1>
+<input id="pw" type="password" placeholder="Password" autocomplete="current-password"/>
+<button class="gold" id="go">Sign in</button><p class="err" id="lerr"></p></div>
+
+<div id="app" class="hide">
+<header><h1>Adila Admin</h1><button id="out">Sign out</button></header>
+<main>
+<div class="tabs"><button data-t="req" class="on">Requests</button><button data-t="rooms">Room prices</button></div>
+<section id="req"><div class="row" style="margin-bottom:16px">
+<select id="filter"><option value="">All</option><option>new</option><option>contacted</option><option>confirmed</option><option>closed</option></select>
+<button id="refresh">Refresh</button><span class="muted" id="count"></span></div><div id="list"></div></section>
+<section id="rooms" class="hide"><div class="card" id="roomform"></div></section>
+</main></div>
+
+<script>
+const $=(s)=>document.querySelector(s);
+const ROOMS=["Standard Room","Deluxe Room","Suite"];
+const STAT=["new","contacted","confirmed","closed"];
+async function api(path,opt={}){
+  const r=await fetch("/api/admin/"+path,{credentials:"same-origin",headers:{"content-type":"application/json"},...opt});
+  if(r.status===401&&path!=="login"){show(false);throw new Error("auth")}
+  const d=await r.json().catch(()=>({}));
+  if(!r.ok)throw new Error(d.error||"Error");return d;
+}
+function show(ok){$("#login").classList.toggle("hide",ok);$("#app").classList.toggle("hide",!ok)}
+function el(t,props={},...kids){const e=document.createElement(t);Object.assign(e,props);kids.forEach(k=>e.append(k));return e}
+function contactLink(c){
+  const d=c.replace(/\D/g,"");
+  if(c.includes("@"))return el("a",{href:"mailto:"+encodeURIComponent(c).replace("%40","@"),textContent:c});
+  return el("a",{href:"tel:+"+d.replace(/^\+/,""),textContent:c});
+}
+async function load(){
+  const items=await api("requests");const f=$("#filter").value;
+  const shown=items.filter(i=>!f||i.status===f);$("#count").textContent=shown.length+" of "+items.length;
+  const list=$("#list");list.replaceChildren();
+  if(!shown.length)list.append(el("p",{className:"muted",textContent:"Nothing here yet."}));
+  for(const i of shown){
+    const sel=el("select");STAT.forEach(s=>sel.append(new Option(s,s,false,s===i.status)));
+    const note=el("textarea",{rows:2,placeholder:"Internal note",value:i.note||""});
+    const save=el("button",{textContent:"Save"});
+    const del=el("button",{className:"danger",textContent:"Delete"});
+    save.onclick=async()=>{await api("requests/"+i.id,{method:"PATCH",body:JSON.stringify({status:sel.value,note:note.value})});save.textContent="Saved";setTimeout(()=>save.textContent="Save",1200)};
+    del.onclick=async()=>{if(confirm("Delete this request?")){await api("requests/"+i.id,{method:"DELETE"});load()}};
+    const body=i.type==="booking"
+      ?el("div",{},el("div",{textContent:`${i.room} · ${i.guests}`}),el("div",{className:"muted",textContent:`${i.cin||"flexible"} → ${i.cout||"flexible"}`}))
+      :el("div",{textContent:i.message,style:"white-space:pre-wrap"});
+    list.append(el("div",{className:"card"},
+      el("div",{className:"top"},el("div",{},el("b",{textContent:i.name+" "}),el("span",{className:"tag",textContent:i.type})),
+        el("span",{className:"muted",textContent:new Date(i.createdAt).toLocaleString()})),
+      el("div",{},contactLink(i.contact)),body,el("div",{className:"row"},sel,note,save,del)));
+  }
+}
+async function loadRooms(){
+  const cur=await api("rooms");const f=$("#roomform");f.replaceChildren(
+    el("p",{className:"muted",textContent:"Nightly price in ETB. Leave empty to show “Ask for today's rate”."}));
+  const inputs={};
+  ROOMS.forEach(n=>{const inp=el("input",{type:"number",min:1,step:1,value:cur[n]??""});inputs[n]=inp;f.append(el("label",{},n,inp))});
+  const b=el("button",{className:"gold",textContent:"Save prices"}),m=el("span",{className:"muted"});
+  b.onclick=async()=>{try{const rooms={};ROOMS.forEach(n=>rooms[n]=inputs[n].value||null);
+    await api("rooms",{method:"PUT",body:JSON.stringify({rooms})});m.textContent="Saved. Live within a minute."}catch(e){m.textContent=e.message}};
+  f.append(el("div",{className:"row"},b,m));
+}
+document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>{
+  document.querySelectorAll(".tabs button").forEach(x=>x.classList.toggle("on",x===b));
+  $("#req").classList.toggle("hide",b.dataset.t!=="req");$("#rooms").classList.toggle("hide",b.dataset.t!=="rooms");
+  b.dataset.t==="rooms"?loadRooms():load()});
+$("#filter").onchange=load;$("#refresh").onclick=load;
+$("#out").onclick=async()=>{await api("logout",{method:"POST"});show(false)};
+async function login(){try{await api("login",{method:"POST",body:JSON.stringify({password:$("#pw").value})});$("#pw").value="";show(true);load()}catch(e){$("#lerr").textContent=e.message}}
+$("#go").onclick=login;$("#pw").onkeydown=e=>e.key==="Enter"&&login();
+api("requests").then(()=>{show(true);load()}).catch(()=>show(false));
+</script></body></html>

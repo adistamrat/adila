@@ -1,0 +1,9 @@
+
+/* Booking bar: contact row + status (append to src/styles.css) */
+.bookbar .who { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.bookbar .who-msg { grid-column: 1 / -1; }
+.bookbar .ok { color: var(--gold-soft); }
+.bookbar .bad { color: #e69a8a; }
+.bookbar .textlink { margin: 0 0 0 8px; }
+.bookbar .btn:disabled { opacity: 0.6; cursor: wait; }
+@media (max-width: 520px) { .bookbar .who { grid-template-columns: 1fr; } }

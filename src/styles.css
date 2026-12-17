@@ -351,3 +351,92 @@ body { font-size: 16px; }
   .fld > span { left: 12px; font-size: 0.85rem; }
   .fld > svg { right: 10px; }
 }
+
+
+/* ---- Round 5 ---- */
+
+/* 1. Guests dropdown: readable list */
+.hero .bookbar .fld select { color-scheme: light; }
+.hero .bookbar .fld select option { background: #faf7f0; color: #1b1a16; }
+
+/* 2. About photo follows the height of the text beside it (desktop) */
+@media (min-width: 860px) {
+  .about { align-items: stretch; }
+  .about-img { aspect-ratio: auto; height: auto; align-self: stretch; contain: size; min-height: 280px; }
+}
+
+/* 3. Rooms and events: modern cards and buttons */
+#rooms .card, #events .card { border-radius: 18px; overflow: hidden; border: 1px solid #e6dfcc; box-shadow: 0 18px 40px -28px rgba(27, 26, 22, 0.45); transition: transform 0.45s cubic-bezier(0.2, 0.7, 0.2, 1), box-shadow 0.45s; }
+#rooms .card:hover, #events .card:hover { transform: translateY(-6px); box-shadow: 0 32px 60px -30px rgba(27, 26, 22, 0.5); }
+#rooms .card-img, #events .card-img { transition: transform 0.8s ease; }
+#rooms .card:hover .card-img, #events .card:hover .card-img { transform: scale(1.04); }
+.card .btn { border-radius: 999px; min-height: 48px; padding: 0 24px; gap: 8px; font-size: 0.88rem; font-weight: 600; letter-spacing: 0.02em; transition: transform 0.3s, box-shadow 0.3s, background 0.3s, border-color 0.3s, color 0.3s, filter 0.3s; }
+.card .row .btn { flex: 1 1 150px; }
+.card .btn.line { background: transparent; border: 1.5px solid rgba(27, 26, 22, 0.22); color: #1b1a16; }
+.card .btn.line:hover { border-color: var(--gold); background: rgba(201, 162, 75, 0.1); color: #6b4f10; transform: translateY(-2px); }
+.card .btn.dark { background: linear-gradient(135deg, #ecd9a2, #c9a24b 55%, #b08a2e); color: #171714; border: 0; box-shadow: 0 10px 22px -10px rgba(176, 138, 46, 0.9); }
+.card .btn.dark::after { content: "\2192"; transition: transform 0.3s; }
+.card .btn.dark:hover { filter: brightness(1.06); transform: translateY(-2px); box-shadow: 0 16px 28px -12px rgba(176, 138, 46, 0.95); }
+.card .btn.dark:hover::after { transform: translateX(4px); }
+
+/* 4. Dining and events headings: title on one line, text under it */
+.head.stack { gap: 14px; }
+@media (min-width: 860px) { .head.stack { grid-template-columns: 1fr; align-items: start; } }
+.head.stack p { max-width: 60ch; }
+
+/* 5. Reviews */
+.rev-title { font-size: clamp(1.95rem, 5vw, 3.6rem); line-height: 1.05; font-weight: 500; margin-bottom: clamp(28px, 4vw, 48px); }
+.reviews { display: grid; gap: 24px; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); }
+.review { margin: 0; display: grid; gap: 18px; align-content: start; background: #fff; border: 1px solid #e6dfcc; border-radius: 18px; padding: 30px; box-shadow: 0 18px 40px -30px rgba(27, 26, 22, 0.4); }
+.rev-stars { color: var(--gold); letter-spacing: 3px; }
+.review blockquote { margin: 0; font-family: var(--font-display); font-style: italic; font-size: 1.4rem; line-height: 1.35; color: #1b1a16; }
+.review figcaption { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; font-size: 0.9rem; color: #6f6b5d; }
+.review figcaption b { color: #1b1a16; font-weight: 600; }
+.review figcaption em { font-style: normal; font-size: 0.74rem; border: 1px dashed #c9bfa5; border-radius: 999px; padding: 2px 10px; }
+.rev-cta { margin-top: 32px; }
+
+/* 6. Footer credit */
+.foot-legal .foot-left { display: grid; gap: 4px; }
+.credit a { color: var(--gold-soft); border-bottom: 1px solid rgba(201, 162, 75, 0.5); }
+.credit a:hover { color: #fff; border-color: var(--gold-soft); }
+
+/* 7. Glowing line that slides under the active menu item */
+.glow { position: absolute; left: 0; top: 0; height: 2px; border-radius: 2px; background: linear-gradient(90deg, transparent, #f3e3b0 20%, #f3e3b0 80%, transparent); box-shadow: 0 0 10px 2px rgba(230, 207, 148, 0.75), 0 0 26px 6px rgba(201, 162, 75, 0.45); opacity: 0; pointer-events: none; transition: transform 0.65s cubic-bezier(0.65, 0, 0.35, 1), width 0.65s cubic-bezier(0.65, 0, 0.35, 1), opacity 0.4s; will-change: transform, width; }
+.nav-l a.on, .nav-r nav a.on, .dd > button.on { color: var(--gold-soft); opacity: 1; }
+@media (max-width: 859px) { .glow { display: none; } }
+
+
+/* ---- Round 6: contact polish ---- */
+#contact { background: radial-gradient(60% 45% at 12% 0%, rgba(201, 162, 75, 0.14), transparent 70%); }
+.contact-intro { display: grid; gap: 20px; justify-items: start; align-content: start; }
+.btn.pill { border-radius: 999px; min-height: 52px; padding: 0 30px; border: 0; background: linear-gradient(135deg, #ecd9a2, #c9a24b 55%, #b08a2e); color: #171714; font-weight: 600; box-shadow: 0 12px 26px -12px rgba(176, 138, 46, 0.9); transition: transform 0.3s, box-shadow 0.3s, filter 0.3s; }
+.btn.pill:hover { transform: translateY(-2px); filter: brightness(1.06); box-shadow: 0 18px 30px -14px rgba(176, 138, 46, 0.95); }
+
+.cards { display: grid; gap: 14px; align-content: start; }
+.ccard { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 16px; padding: 18px 20px; border-radius: 16px; background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(243, 239, 230, 0.1); transition: transform 0.35s, border-color 0.35s, background 0.35s; }
+.ccard:hover { transform: translateY(-3px); border-color: rgba(201, 162, 75, 0.55); background: rgba(201, 162, 75, 0.07); }
+.cicon { width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; background: rgba(201, 162, 75, 0.14); color: var(--gold-soft); border: 1px solid rgba(201, 162, 75, 0.3); }
+.ccard small { display: block; font-size: 0.78rem; color: var(--muted); }
+.ccard b { display: block; font-family: var(--font-display); font-weight: 500; font-size: clamp(1.15rem, 4vw, 1.5rem); line-height: 1.2; overflow-wrap: anywhere; }
+.ccard .go { color: var(--gold); transition: transform 0.3s; }
+.ccard:hover .go { transform: translateX(4px); }
+
+.enq { border-radius: 20px; padding: clamp(24px, 3vw, 36px); gap: 18px; position: relative; overflow: hidden; background: linear-gradient(180deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.015)); border: 1px solid rgba(243, 239, 230, 0.1); }
+.enq::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 2px; background: linear-gradient(90deg, transparent, var(--gold), transparent); }
+.enq label { font-size: 0.82rem; }
+.enq input, .enq textarea { border-radius: 12px; padding: 15px 16px; background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(243, 239, 230, 0.14); transition: border-color 0.3s, box-shadow 0.3s, background 0.3s; }
+.enq input:focus, .enq textarea:focus { border-color: var(--gold); box-shadow: 0 0 0 4px rgba(201, 162, 75, 0.16); background: rgba(255, 255, 255, 0.07); }
+.enq .btn { justify-self: stretch; border-radius: 999px; min-height: 52px; padding: 0 30px; border: 0; background: linear-gradient(135deg, #ecd9a2, #c9a24b 55%, #b08a2e); color: #171714; font-weight: 600; box-shadow: 0 12px 26px -12px rgba(176, 138, 46, 0.9); transition: transform 0.3s, box-shadow 0.3s, filter 0.3s; }
+.enq .btn::after { content: "\2192"; margin-left: 8px; transition: transform 0.3s; }
+.enq .btn:hover:not(:disabled) { transform: translateY(-2px); filter: brightness(1.06); }
+.enq .btn:hover:not(:disabled)::after { transform: translateX(4px); }
+.enq .ok, .enq .bad { padding: 12px 16px; border-radius: 12px; font-size: 0.92rem; }
+.enq .ok { background: rgba(201, 162, 75, 0.12); border: 1px solid rgba(201, 162, 75, 0.35); }
+.enq .bad { background: rgba(230, 154, 138, 0.1); border: 1px solid rgba(230, 154, 138, 0.35); }
+@media (min-width: 860px) { .enq .btn { justify-self: start; } }
+
+.mapbox { position: relative; border-radius: 20px; overflow: hidden; min-height: 340px; border: 1px solid rgba(243, 239, 230, 0.1); box-shadow: 0 30px 70px -40px rgba(0, 0, 0, 0.8); }
+.mapbox .map { position: absolute; inset: 0; width: 100%; height: 100%; min-height: 0; border: 0; }
+.map-chip { position: absolute; left: 14px; bottom: 14px; display: inline-flex; align-items: center; gap: 8px; padding: 11px 18px; border-radius: 999px; background: rgba(23, 23, 20, 0.82); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border: 1px solid rgba(201, 162, 75, 0.45); color: var(--text); font-size: 0.88rem; font-weight: 500; transition: background 0.3s, color 0.3s; }
+.map-chip:hover { background: var(--gold); color: #171714; }
+@media (min-width: 860px) { .mapbox { min-height: 460px; } }

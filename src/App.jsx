@@ -1,5 +1,5 @@
-import { createContext, useContext, useEffect, useRef, useState } from "react";
-import { SITE, NAV, ROOMS, DINING, PERKS, EVENTS, GALLERY, AM, POLICIES } from "./data";
+import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
+import { SITE, NAV, ROOMS, DINING, PERKS, EVENTS, GALLERY, AM, POLICIES, REVIEWS } from "./data";
 
 const Lang = createContext({ lang: "en", setLang: () => {} });
 const useT = () => {
@@ -11,15 +11,17 @@ const tel = `tel:${SITE.phone.replace(/\s/g, "")}`;
 const ext = { target: "_blank", rel: "noopener noreferrer" };
 
 function Img({ src, alt, className = "" }) {
-  const [bad, setBad] = useState(false);
-  if (!src || bad)
+  // src can be one path or a list of paths: the next one is tried if a file is missing
+  const list = (Array.isArray(src) ? src : [src]).filter(Boolean);
+  const [i, setI] = useState(0);
+  if (!list[i])
     return (
       <div className={`ph ${className}`} role="img" aria-label={alt}>
         <span>A</span>
         <small>{alt}</small>
       </div>
     );
-  return <img className={className} src={src} alt={alt} loading="lazy" decoding="async" onError={() => setBad(true)} />;
+  return <img className={className} src={list[i]} alt={alt} loading="lazy" decoding="async" onError={() => setI(i + 1)} />;
 }
 
 function Modal({ onClose, label, children }) {
@@ -43,10 +45,10 @@ function Modal({ onClose, label, children }) {
   );
 }
 
-function Head({ title, text }) {
+function Head({ title, text, stack }) {
   const t = useT();
   return (
-    <div className="head">
+    <div className={`head${stack ? " stack" : ""}`}>
       <h2>{t(title)}</h2>
       {text && <p>{t(text)}</p>}
     </div>
@@ -75,19 +77,61 @@ function Nav() {
   const { lang, setLang } = useContext(Lang);
   const [open, setOpen] = useState(false);
   const [solid, setSolid] = useState(false);
+  const [active, setActive] = useState("top");
+  const refs = useRef({});
+  const glow = useRef(null);
+  const head = useRef(null);
+
   useEffect(() => {
     const f = () => setSolid(window.scrollY > 40);
     f();
     window.addEventListener("scroll", f, { passive: true });
     return () => window.removeEventListener("scroll", f);
   }, []);
+
+  // Which section is in the middle of the screen?
+  useEffect(() => {
+    const ids = ["top", "about", "rooms", "dining", "events", "gallery", "contact"];
+    const io = new IntersectionObserver(
+      (es) => es.forEach((e) => e.isIntersecting && setActive(e.target.id)),
+      { rootMargin: "-45% 0px -50% 0px" }
+    );
+    ids.forEach((id) => { const el = document.getElementById(id); if (el) io.observe(el); });
+    return () => io.disconnect();
+  }, []);
+
+  // Slide the glowing line under the active menu item
+  const place = useCallback(() => {
+    const g = glow.current, h = head.current;
+    const key = active === "dining" || active === "events" ? "explore" : active;
+    const el = refs.current[key];
+    if (!g || !h) return;
+    if (!el || el.offsetWidth === 0) { g.style.opacity = 0; return; }
+    const a = el.getBoundingClientRect(), b = h.getBoundingClientRect();
+    g.style.opacity = 1;
+    g.style.width = `${a.width}px`;
+    g.style.top = `${a.bottom - b.top + 8}px`;
+    g.style.transform = `translateX(${a.left - b.left}px)`;
+  }, [active]);
+  useEffect(() => {
+    place();
+    window.addEventListener("resize", place);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(place);
+    return () => window.removeEventListener("resize", place);
+  }, [place, lang]);
+
   const close = () => setOpen(false);
-  const link = (x) => <a key={x.id} href={`#${x.id}`} onClick={close}>{t(x.label)}</a>;
+  const on = (id) => (active === id ? "on" : "");
+  const link = (x) => (
+    <a key={x.id} className={on(x.id)} href={`#${x.id}`} ref={(el) => { refs.current[x.id] = el; }} onClick={close}>{t(x.label)}</a>
+  );
+  const dlink = (x) => <a key={x.id} href={`#${x.id}`} onClick={close}>{t(x.label)}</a>;
   const left = [{ id: "top", label: "Home" }, { id: "about", label: "About" }, { id: "rooms", label: "Rooms" }];
   const more = [{ id: "dining", label: "Dining" }, { id: "events", label: "Events" }];
   const right = [{ id: "gallery", label: "Gallery" }, { id: "contact", label: "Contact" }];
+  const exploreOn = active === "dining" || active === "events" ? "on" : "";
   return (
-    <header className={`nav ${solid || open ? "solid" : ""}`}>
+    <header ref={head} className={`nav ${solid || open ? "solid" : ""}`}>
       <nav className="nav-l" aria-label="Main">{left.map(link)}</nav>
       <a className="logo" href="#top" onClick={close}>
         <b>Adila</b>
@@ -96,8 +140,8 @@ function Nav() {
       <div className="nav-r">
         <nav aria-label="More">
           <div className="dd">
-            <button type="button" aria-haspopup="true">{t("Explore")} <Chev /></button>
-            <div className="dd-menu">{more.map(link)}</div>
+            <button type="button" className={exploreOn} aria-haspopup="true" ref={(el) => { refs.current.explore = el; }}>{t("Explore")} <Chev /></button>
+            <div className="dd-menu">{more.map(dlink)}</div>
           </div>
           {right.map(link)}
         </nav>
@@ -108,7 +152,8 @@ function Nav() {
           <i /><i />
         </button>
       </div>
-      <nav className={`drawer ${open ? "open" : ""}`} aria-label="Menu">{[...left, ...more, ...right].map(link)}</nav>
+      <nav className={`drawer ${open ? "open" : ""}`} aria-label="Menu">{[...left, ...more, ...right].map(dlink)}</nav>
+      <span className="glow" ref={glow} aria-hidden="true" />
     </header>
   );
 }
@@ -143,7 +188,7 @@ function Hero() {
           <video
             className={`hero-vid ${ready ? "ready" : ""}`}
             src={SITE.heroVideo}
-            poster={SITE.hero}
+            poster={[].concat(SITE.hero)[0]}
             autoPlay muted loop playsInline preload="metadata"
             onCanPlay={() => setReady(true)}
             onError={() => setVid(false)}
@@ -261,7 +306,7 @@ function Dining() {
   return (
     <section id="dining">
       <div className="wrap">
-        <Head title="Good food. Easy atmosphere." text="From your first coffee to a late dinner with friends, there is a table for every mood." />
+        <Head stack title="Good food. Easy atmosphere." text="From your first coffee to a late dinner with friends, there is a table for every mood." />
         <div className="grid2">
           {DINING.map((d) => (
             <article className="tile" key={d.name}>
@@ -283,7 +328,7 @@ function Events() {
   return (
     <section id="events" className="light cream">
       <div className="wrap">
-        <Head title="Spaces for moments that matter." text="Professional meetings, weddings and celebrations, planned with you from the first call." />
+        <Head stack title="Spaces for moments that matter." text="Professional meetings, weddings and celebrations, planned with you from the first call." />
         <div className="grid3">
           {EVENTS.map((e) => (
             <article className="card" key={e.name}>
@@ -356,10 +401,24 @@ function Reviews() {
   const t = useT();
   return (
     <section className="light">
-      <div className="wrap center">
-        <h2>{t("What guests remember.")}</h2>
-        <p className="muted">{t("Verified guest reviews will appear here. Stayed with us? Tell us how it went.")}</p>
-        <a className="btn line" href={wa("Hello Adila Hotel, I would like to share my feedback.")} {...ext}>{t("Share your stay")}</a>
+      <div className="wrap">
+        <h2 className="rev-title">{t("What guests remember.")}</h2>
+        <div className="reviews">
+          {REVIEWS.map((r) => (
+            <figure className="review" key={r.name}>
+              <div className="rev-stars" role="img" aria-label={`${r.stars} out of 5 stars`}>{"★".repeat(r.stars)}</div>
+              <blockquote>“{r.text}”</blockquote>
+              <figcaption>
+                <b>{r.name}</b>
+                <span>{r.stay}</span>
+                {r.sample && <em>{t("Sample review")}</em>}
+              </figcaption>
+            </figure>
+          ))}
+        </div>
+        <div className="rev-cta">
+          <a className="btn line" href={wa("Hello Adila Hotel, I would like to share my feedback.")} {...ext}>{t("Share your stay")}</a>
+        </div>
       </div>
     </section>
   );
@@ -400,29 +459,48 @@ function Enquiry() {
   );
 }
 
+const Ico = ({ children }) => (
+  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{children}</svg>
+);
+const IPhone = () => <Ico><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z" /></Ico>;
+const IMail = () => <Ico><rect x="3" y="5" width="18" height="14" rx="2" /><path d="m3 7 9 6 9-6" /></Ico>;
+const IPin = () => <Ico><path d="M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11z" /><circle cx="12" cy="10" r="2.5" /></Ico>;
+const IGo = () => <Ico><path d="M9 6l6 6-6 6" /></Ico>;
+
 function Contact() {
   const t = useT();
   return (
     <section id="contact">
       <div className="wrap split">
-        <div>
+        <div className="contact-intro">
           <h2>{t("Let's plan your stay.")}</h2>
           <p className="muted">{t("Contact us directly for room availability, current rates, group bookings, meetings and event enquiries.")}</p>
+          <a className="btn pill" href={wa("Hello Adila Hotel, I have a question.")} {...ext}>{t("Chat on WhatsApp")}</a>
         </div>
-        <dl className="info">
-          <div><dt>{t("Phone")}</dt><dd><a href={tel}>{SITE.phone}</a></dd></div>
-          <div><dt>{t("Email")}</dt><dd><a href={`mailto:${SITE.email}`}>{SITE.email}</a></dd></div>
-          <div><dt>{t("Address")}</dt><dd>{t(SITE.city)} ({SITE.plus})</dd></div>
-          <div className="row">
-            <a className="btn gold" href={tel}>{t("Call the hotel")}</a>
-            <a className="btn ghost" href={wa("Hello Adila Hotel, I have a question.")} {...ext}>WhatsApp</a>
-            <a className="btn ghost" href={SITE.map} {...ext}>{t("Get directions")}</a>
-          </div>
-        </dl>
+        <div className="cards">
+          <a className="ccard" href={tel}>
+            <span className="cicon"><IPhone /></span>
+            <span><small>{t("Phone")}</small><b>{SITE.phone}</b></span>
+            <span className="go"><IGo /></span>
+          </a>
+          <a className="ccard" href={`mailto:${SITE.email}`}>
+            <span className="cicon"><IMail /></span>
+            <span><small>{t("Email")}</small><b>{SITE.email}</b></span>
+            <span className="go"><IGo /></span>
+          </a>
+          <a className="ccard" href={SITE.map} {...ext}>
+            <span className="cicon"><IPin /></span>
+            <span><small>{t("Visit us")}</small><b>{t(SITE.city)}</b><small>{SITE.plus} · {t("Get directions")}</small></span>
+            <span className="go"><IGo /></span>
+          </a>
+        </div>
       </div>
       <div className="wrap contact-grid">
         <Enquiry />
-        <iframe className="map" title="Adila Hotel on Google Maps" src={SITE.mapEmbed} loading="lazy" referrerPolicy="no-referrer-when-downgrade" allowFullScreen />
+        <div className="mapbox">
+          <iframe className="map" title="Adila Hotel on Google Maps" src={SITE.mapEmbed} loading="lazy" referrerPolicy="no-referrer-when-downgrade" allowFullScreen />
+          <a className="map-chip" href={SITE.map} {...ext}><IPin /> {t("Get directions")}</a>
+        </div>
       </div>
     </section>
   );
@@ -453,7 +531,10 @@ function Footer({ onPolicy }) {
         </div>
       </div>
       <div className="wrap foot-legal">
-        <p>© {new Date().getFullYear()} Adila Hotel. {t("All rights reserved.")}</p>
+        <div className="foot-left">
+          <p>© {new Date().getFullYear()} Adila Hotel. {t("All rights reserved.")}</p>
+          <p className="credit">{t("Developed by")} <a href={SITE.credit.url} {...ext}>{SITE.credit.name}</a></p>
+        </div>
         <div>
           {Object.keys(POLICIES).map((k) => <button key={k} onClick={() => onPolicy(k)}>{t(POLICIES[k].title)}</button>)}
         </div>

@@ -12,14 +12,17 @@ export const SITE = {
   mapEmbed: "https://maps.google.com/maps?q=Adila+Hotel+HVC5%2B87G+Hosaina+Hossana&z=16&output=embed",
   plus: "HVC5+87G",
   currency: "ETB",
-  hero: P + "exterior.svg", // use a bright, wide room or lobby photo here for the best hero
+  // Hero photo: the first file that exists is used. Put yours in public/images/hotel/ with one of these names.
+  hero: [P + "hero.jpg", P + "exterior.jpg", P + "exterior.webp", P + "exterior.png", P + "exterior.svg"],
+  credit: { name: "Adisalem", url: "https://adisalem.netlify.app/" }, // footer developer credit
   rating: null, // e.g. "4.9" once you have real guest reviews. Leave null to hide the number
-  about: P + "exterior.svg", // one strong hotel photo for the About section
+  // About photo: same idea. Name your file about.jpg, or it falls back to the exterior photo.
+  about: [P + "about.jpg", P + "about.webp", P + "exterior.jpg", P + "exterior.webp", P + "exterior.png", P + "exterior.svg"],
   // Paste your page links here. Empty ones are hidden automatically.
   social: { Facebook: "", Instagram: "", TikTok: "", Telegram: "" },
   // Short looping hero video. Drop your file at public/videos/hero.mp4 (10-15 s, under 6 MB).
   // If the file is missing the hero simply shows the photo.
-  heroVideo: "/videos/hero.mp4",
+  heroVideo: "/videos/hero.mp",
 };
 
 export const NAV = [
@@ -35,7 +38,7 @@ export const ROOMS = [
   {
     name: "Standard Room",
     price: null, // nightly price in numbers, e.g. 2500. Leave null to show "Ask for today's rate"
-    img: P + "room-standard.svg",
+    img: P + "room-standard.jpg",
     bed: "Queen or twin beds",
     sleeps: 2, // check
     text: "A comfortable, practical room for short stays, business trips and single travellers.",
@@ -44,7 +47,7 @@ export const ROOMS = [
   {
     name: "Deluxe Room",
     price: null, // nightly price in numbers, e.g. 2500. Leave null to show "Ask for today's rate"
-    img: P + "room-deluxe.svg",
+    img: P + "room-deluxe.jpg",
     bed: "King bed",
     sleeps: 2, // check
     text: "More space, softer light and a work desk. Made for longer stays and couples.",
@@ -53,7 +56,7 @@ export const ROOMS = [
   {
     name: "Suite",
     price: null, // nightly price in numbers, e.g. 2500. Leave null to show "Ask for today's rate"
-    img: P + "room-suite.svg",
+    img: P + "room-suite.jpg",
     bed: "King bed",
     sleeps: 3, // check
     text: "Our most generous room, with a separate lounge for guests who want room to spread out.",
@@ -62,10 +65,10 @@ export const ROOMS = [
 ];
 
 export const DINING = [
-  { name: "Main restaurant", img: P + "restaurant.svg", text: "Ethiopian and international dishes, served all day in a calm, warm dining room." },
-  { name: "Café", img: P + "cafe.svg", text: "Fresh coffee, pastries and light meals for slow mornings and quick meetings." },
-  { name: "Sports bar", img: P + "sports-bar.svg", text: "Big screens, cold drinks and a lively room for match days." },
-  { name: "VIP restaurant", img: P + "vip.svg", text: "A private room for business dinners and special occasions." },
+  { name: "Main restaurant", img: P + "restaurant.jpg", text: "Ethiopian and international dishes, served all day in a calm, warm dining room." },
+  { name: "Café", img: P + "cafe.jpg", text: "Fresh coffee, pastries and light meals for slow mornings and quick meetings." },
+  { name: "Sports bar", img: P + "sports-bar.jpg", text: "Big screens, cold drinks and a lively room for match days." },
+  { name: "VIP restaurant", img: P + "vip.jpg", text: "A private room for business dinners and special occasions." },
 ];
 
 export const PERKS = [
@@ -76,21 +79,21 @@ export const PERKS = [
 ];
 
 export const EVENTS = [
-  { name: "Meetings", img: P + "meeting.svg", text: "Boardroom and conference layouts with projector, Wi-Fi and catering." },
-  { name: "Celebrations", img: P + "celebration.svg", text: "Birthdays, anniversaries and family gatherings, styled to suit." },
-  { name: "Weddings", img: P + "wedding.svg", text: "A refined hall, a dedicated team and menus planned with you." },
+  { name: "Meetings", img: P + "meeting.jpg", text: "Boardroom and conference layouts with projector, Wi-Fi and catering." },
+  { name: "Celebrations", img: P + "celebration.jpg", text: "Birthdays, anniversaries and family gatherings, styled to suit." },
+  { name: "Weddings", img: P + "wedding.jpg", text: "A refined hall, a dedicated team and menus planned with you." },
 ];
 
 export const GALLERY = [
-  { cat: "Rooms", src: P + "room-standard.svg", alt: "Standard room" },
-  { cat: "Rooms", src: P + "room-deluxe.svg", alt: "Deluxe room" },
-  { cat: "Rooms", src: P + "room-suite.svg", alt: "Suite" },
-  { cat: "Dining", src: P + "restaurant.svg", alt: "Main restaurant" },
-  { cat: "Dining", src: P + "cafe.svg", alt: "Café" },
-  { cat: "Dining", src: P + "vip.svg", alt: "VIP restaurant" },
-  { cat: "Events", src: P + "meeting.svg", alt: "Meeting room" },
-  { cat: "Events", src: P + "celebration.svg", alt: "Celebration hall" },
-  { cat: "Events", src: P + "wedding.svg", alt: "Wedding hall" },
+  { cat: "Rooms", src: P + "room-standard.jpg", alt: "Standard room" },
+  { cat: "Rooms", src: P + "room-deluxe.jpg", alt: "Deluxe room" },
+  { cat: "Rooms", src: P + "room-suite.jpg", alt: "Suite" },
+  { cat: "Dining", src: P + "restaurant.jpg", alt: "Main restaurant" },
+  { cat: "Dining", src: P + "cafe.jpg", alt: "Café" },
+  { cat: "Dining", src: P + "vip.jpg", alt: "VIP restaurant" },
+  { cat: "Events", src: P + "meeting.jpg", alt: "Meeting room" },
+  { cat: "Events", src: P + "celebration.jpg", alt: "Celebration hall" },
+  { cat: "Events", src: P + "wedding.jpg", alt: "Wedding hall" },
 ];
 
 // Amharic translations. Key = the exact English text used on the site.
@@ -190,3 +193,16 @@ Object.assign(AM, {
   Home: "መነሻ", "Explore now": "አሁን ያስሱ", "Arrival date": "የመድረሻ ቀን", "Departure date": "የመነሻ ቀን",
   "Number of people": "የሰዎች ብዛት", "Book your stay": "ክፍል ይያዙ",
 });
+
+// Guest reviews. The two below are SAMPLES so the layout can be seen.
+// Replace them with real, permitted guest reviews and delete `sample: true` on each one.
+export const REVIEWS = [
+  { name: "Hana T.", stay: "Business stay", stars: 5, sample: true,
+    text: "A clean, quiet room and a very helpful front desk. Breakfast was ready on time and check-in was easy." },
+  { name: "Daniel M.", stay: "Family dinner", stars: 5, sample: true,
+    text: "We hosted a small family dinner here. The team handled the seating and the food calmly and everyone left happy." },
+];
+
+Object.assign(AM, { "Sample review": "ምሳሌ አስተያየት", "Developed by": "የተሠራው በ" });
+
+Object.assign(AM, { "Chat on WhatsApp": "በዋትስአፕ ያውሩን", "Visit us": "ይጎብኙን" });
